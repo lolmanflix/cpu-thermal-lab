@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f1ea" />
+    <meta
+      name="description"
+      content="A Math 3 project modelling CPU heating and cooling with Newton's law of cooling, an exact analytical solution and Euler's numerical method."
+    />
+    <title>CPU Thermal Lab — Math 3 Differential Equations Project</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+    <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="#top" aria-label="CPU Thermal Lab, back to top">
+          <span class="brand-mark" aria-hidden="true">∫</span>
+          <span class="brand-text">
+            <strong>CPU Thermal Lab</strong>
+            <small>Math 3 · Differential Equations</small>
+          </span>
+        </a>
+
+        <nav class="primary-nav" id="site-nav" aria-label="Project sections">
+          <a href="#introduction">Introduction</a>
+          <a href="#model">Model</a>
+          <a href="#simulator">Simulator</a>
+          <a href="#graphs">Graphs</a>
+          <a href="#analysis">Analysis</a>
+          <a href="#experiments">Experiments</a>
+          <a href="#conclusion">Conclusion</a>
+          <a href="#references">References</a>
+        </nav>
+
+        <a class="header-cta" href="#simulator">Open simulator <span aria-hidden="true">↗</span></a>
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-nav"
+          aria-label="Open navigation"
+        >
+          <span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <noscript>
+      <p class="noscript">This project needs JavaScript for the interactive simulator. The full mathematical derivation, tables of default results and references are still readable below.</p>
+    </noscript>
+
+    <main id="main">
+      <!-- ================================================================ -->
+      <!-- HERO                                                             -->
+      <!-- ================================================================ -->
+      <section class="hero" id="top">
+        <div class="shell hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Math 3 · Project · Differential Equations</p>
+            <h1>How hot does a CPU get — <em>and how fast does it cool?</em></h1>
+            <p class="hero-subtitle">Mathematical Modeling and Numerical Analysis of CPU Heating and Cooling Using Differential Equations</p>
+            <p class="hero-lede">
+              A processor is a small thermal system. Under load it generates heat; all the time it loses heat
+              to the surrounding air. One first-order differential equation describes that balance, and the
+              same equation can be solved exactly, approximated numerically, and tested against itself.
+            </p>
+            <div class="hero-actions">
+              <a class="button button-solid" href="#simulator">Run the simulation <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="#model">Read the derivation <span aria-hidden="true">↓</span></a>
+            </div>
+            <dl class="hero-facts">
+              <div><dt>Time constant</dt><dd>τ = 1/k = 50 s</dd></div>
+              <div><dt>Equilibrium</dt><dd>T<sub>∞</sub> = 85 °C</dd></div>
+              <div><dt>Euler accuracy</dt><dd>error = O(h)</dd></div>
+            </dl>
+          </div>
+
+          <figure class="hero-plate" aria-labelledby="hero-plate-title">
+            <div class="plate-top">
+              <span id="hero-plate-title">The model</span>
+              <span>illustrative run</span>
+            </div>
+            <div class="plate-eq" aria-label="dT over dt equals q minus k times the difference between T and Ta">
+              <span class="frac"><span class="num">d<i>T</i></span><span class="den">d<i>t</i></span></span>
+              <span class="op">=</span>
+              <i>q</i> <span class="op">−</span> <i>k</i>(<i>T</i> <span class="op">−</span> <i>T</i><sub>a</sub>)
+            </div>
+            <svg class="hero-curve" viewBox="0 0 520 250" role="img" aria-labelledby="hero-curve-title hero-curve-desc">
+              <title id="hero-curve-title">A CPU heats up under load, then cools toward ambient when idle</title>
+              <desc id="hero-curve-desc">Temperature rises from 45 degrees and bends toward a steady 81 degrees, then after the workload stops it falls exponentially back toward the 25 degree ambient line.</desc>
+              <defs>
+                <linearGradient id="heat-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#c2410c" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#c2410c" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <g class="hero-gridlines">
+                <line x1="46" y1="30" x2="496" y2="30" />
+                <line x1="46" y1="72" x2="496" y2="72" />
+                <line x1="46" y1="114" x2="496" y2="114" />
+                <line x1="46" y1="156" x2="496" y2="156" />
+                <line x1="46" y1="200" x2="496" y2="200" />
+              </g>
+              <path class="hero-area" d="M46 148 C 110 146, 170 104, 220 76 S 276 54, 292 52 C 348 106, 404 164, 496 191 L 496 200 L 46 200 Z" fill="url(#heat-fill)" />
+              <line class="hero-ambient" x1="46" y1="200" x2="496" y2="200" />
+              <path class="hero-line-hot" d="M46 148 C 110 146, 170 104, 220 76 S 276 54, 292 52" />
+              <path class="hero-line-cool" d="M292 52 C 348 106, 404 164, 496 191" />
+              <line class="hero-divider" x1="292" y1="30" x2="292" y2="200" />
+              <circle class="hero-peak" cx="292" cy="52" r="4.5" />
+              <circle class="hero-start" cx="46" cy="148" r="4" />
+              <text class="hero-axis-label" x="14" y="34">°C</text>
+              <text class="hero-axis-label" x="496" y="222" text-anchor="end">t →</text>
+              <text class="hero-tag" x="300" y="43">peak 81.4 °C</text>
+              <text class="hero-tag" x="300" y="216">workload removed</text>
+              <text class="hero-tag" x="54" y="193">T<sub>a</sub> = 25 °C</text>
+            </svg>
+            <figcaption>
+              Heating at <i>q</i> = 1.2 °C/s for 120 s, then idle (<i>q</i> = 0). With
+              <i>T</i><sub>0</sub> = 45 °C, <i>T</i><sub>a</sub> = 25 °C and <i>k</i> = 0.02 s<sup>−1</sup>,
+              the exact solution bends toward equilibrium and the idle phase decays exponentially.
+            </figcaption>
+          </figure>
+        </div>
+        <div class="shell hero-strip">
+          <span>ANALYTICAL SOLUTION</span>
+          <span class="hero-strip-eq">T(t) = T<sub>a</sub> + q/k + (T<sub>0</sub> − T<sub>a</sub> − q/k)e<sup>−kt</sup></span>
+          <span>EULER'S METHOD</span>
+          <span class="hero-strip-eq">T<sub>n+1</sub> = T<sub>n</sub> + h[q − k(T<sub>n</sub> − T<sub>a</sub>)]</span>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 01 INTRODUCTION                                                  -->
+      <!-- ================================================================ -->
+      <section class="section" id="introduction" aria-labelledby="introduction-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-index">01 <span>—</span> Introduction</p>
+            <h2 id="introduction-title">The problem is heat.<br />The language is calculus.</h2>
+            <p class="section-lede">
+              Modern processors dissipate tens to hundreds of watts inside a silicon die of a few square
+              centimetres. The result is a temperature that changes continuously with workload, cooling and
+              room conditions — a quantity whose rate of change depends on its own current value.
+            </p>
+          </div>
+
+          <div class="intro-grid">
+            <div class="prose">
+              <p>
+                A CPU left idle sits slightly above room temperature. Start a heavy task and the temperature
+                climbs within seconds; stop the task and it falls again. The processor's own protection
+                systems react to this curve: at a junction temperature near 100 °C it lowers clock speed
+                (thermal throttling), and sustained heat shortens component life. Laptop designers choose
+                heatsinks, heat pipes and fan curves precisely to control how high and how fast that
+                temperature moves.
+              </p>
+              <p>
+                Estimating the curve by experiment alone would require a physical CPU, a controlled room and
+                a temperature logger for every combination of workload and cooler. A mathematical model lets
+                us predict the same behaviour from a handful of parameters, explain <em>why</em> the curve has
+                its shape, and study how sensitive the system is before touching hardware.
+              </p>
+              <p>
+                The key observation is that the CPU's temperature is a <strong>state variable</strong>: its
+                rate of change depends on how far it currently is from equilibrium. Heat leaves the die at a
+                rate roughly proportional to the difference between the die and the ambient air. This is
+                Newton's law of cooling. Adding a constant heat-generation term for the workload turns it into
+                a first-order linear differential equation that is simple enough to solve by hand and rich
+                enough to show real numerical behaviour.
+              </p>
+            </div>
+
+            <aside class="callout" aria-label="Why differential equations are useful here">
+              <h3>Why a differential equation?</h3>
+              <ul class="tick-list">
+                <li><strong>It states a mechanism, not a fit.</strong> The right-hand side encodes heat in minus heat out.</li>
+                <li><strong>It predicts between measurements.</strong> Given <i>k</i> and <i>q</i>, the solution gives the temperature at any instant.</li>
+                <li><strong>It explains the shape.</strong> The exponential and the time constant come directly from the equation.</li>
+                <li><strong>It supports computation.</strong> The same equation drives Euler's method when no closed form is available.</li>
+              </ul>
+            </aside>
+          </div>
+
+          <div class="question-cards">
+            <article class="question-card">
+              <span class="card-number">A</span>
+              <h3>The physical question</h3>
+              <p>How does a CPU's temperature evolve while it is working, and after the workload stops?</p>
+            </article>
+            <article class="question-card">
+              <span class="card-number">B</span>
+              <h3>The mathematical question</h3>
+              <p>Can a first-order linear differential equation reproduce that behaviour, and what is its exact solution?</p>
+            </article>
+            <article class="question-card">
+              <span class="card-number">C</span>
+              <h3>The numerical question</h3>
+              <p>How accurately does Euler's method follow the exact curve, and how does the step size control the error?</p>
+            </article>
+          </div>
+
+          <div class="scope-note">
+            <span class="scope-label">Scope &amp; honesty note</span>
+            <p>
+              All parameter values used in this project — <i>T</i><sub>0</sub> = 45 °C,
+              <i>T</i><sub>a</sub> = 25 °C, <i>q</i> = 1.2 °C/s, <i>k</i> = 0.02 s<sup>−1</sup> — are
+              <strong>realistic illustrative assumptions</strong> chosen to produce readable curves. They are
+              not measured specifications of a particular processor. The model is a single-node
+              lumped-capacitance approximation, not a die-level thermal map.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 02 MATHEMATICAL MODEL                                            -->
+      <!-- ================================================================ -->
+      <section class="section section-tinted" id="model" aria-labelledby="model-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-index">02 <span>—</span> Mathematical model</p>
+            <h2 id="model-title">One balance law,<br />solved exactly.</h2>
+            <p class="section-lede">
+              The model is Newton's law of cooling with an added source term. We derive its solution by
+              separation of variables, verify it by differentiation, and then specialise it to idle cooling
+              and to a workload that ends partway through the simulation.
+            </p>
+          </div>
+
+          <div class="model-equation">
+            <div class="model-eq-main">
+              <span class="frac"><span class="num">d<i>T</i></span><span class="den">d<i>t</i></span></span>
+              <span class="op">=</span>
+              <i>q</i> <span class="op">−</span> <i>k</i>(<i>T</i> <span class="op">−</span> <i>T</i><sub>a</sub>)
+            </div>
+            <div class="model-eq-parts">
+              <div><span class="part-tag">SOURCE</span><strong><i>q</i></strong><p>Heat generated by the processor per unit time, in °C/s. Positive under workload, zero when idle.</p></div>
+              <div><span class="part-tag">LOSS</span><strong><i>k</i>(<i>T</i> − <i>T</i><sub>a</sub>)</strong><p>Heat lost to the environment, proportional to how far the CPU is above ambient.</p></div>
+              <div><span class="part-tag">RESULT</span><strong>d<i>T</i>/d<i>t</i></strong><p>The net rate at which the CPU temperature changes, in °C/s.</p></div>
+            </div>
+          </div>
+
+          <div class="variables-block">
+            <h3>Variables and parameters</h3>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Variable definitions">
+              <table class="data-table variables-table">
+                <thead>
+                  <tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Units</th><th scope="col">Illustrative value</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><i>T</i>(<i>t</i>)</td><td>CPU temperature at time <i>t</i></td><td>°C</td><td>varies</td></tr>
+                  <tr><td><i>t</i></td><td>Time since the start of the simulation</td><td>s</td><td>0 – 180</td></tr>
+                  <tr><td><i>T</i><sub>a</sub></td><td>Ambient (room) temperature</td><td>°C</td><td>25</td></tr>
+                  <tr><td><i>T</i><sub>0</sub></td><td>Initial CPU temperature, <i>T</i>(0)</td><td>°C</td><td>45</td></tr>
+                  <tr><td><i>q</i></td><td>Heat-generation rate (source term)</td><td>°C/s</td><td>1.2</td></tr>
+                  <tr><td><i>k</i></td><td>Cooling coefficient, <i>k</i> &gt; 0</td><td>s<sup>−1</sup></td><td>0.02</td></tr>
+                  <tr><td><i>T</i><sub>∞</sub></td><td>Equilibrium temperature <i>T</i><sub>a</sub> + <i>q</i>/<i>k</i></td><td>°C</td><td>85</td></tr>
+                  <tr><td><i>τ</i></td><td>Time constant <i>τ</i> = 1/<i>k</i></td><td>s</td><td>50</td></tr>
+                  <tr><td><i>h</i></td><td>Euler step size</td><td>s</td><td>5</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">
+              Note the units: <i>q</i>/<i>k</i> is a temperature, because (°C/s) ÷ (1/s) = °C. The equilibrium
+              temperature is therefore ambient plus the workload's characteristic temperature rise.
+            </p>
+          </div>
+
+          <div class="assumptions-panel">
+            <h3>Model assumptions</h3>
+            <ul class="assumption-list">
+              <li><strong>Lumped capacitance.</strong> The die, heat spreader and heatsink are treated as one body at a single temperature. This is valid when internal conduction is fast compared with heat loss to the air.</li>
+              <li><strong>Constant coefficients.</strong> <i>k</i> and <i>q</i> are constant during each phase. Real fan curves, thermal paste and workload mixes vary; those effects are collapsed into effective values.</li>
+              <li><strong>Linear heat loss.</strong> Loss is proportional to <i>T</i> − <i>T</i><sub>a</sub> (Newton's law of cooling), with no separate radiation or convection transient.</li>
+              <li><strong>Constant ambient.</strong> The room is large enough that its temperature does not change as the CPU heats it.</li>
+              <li><strong>No phase change.</strong> No throttling, fan switching, or heatpipe dry-out is modelled; the coefficient would need to change to represent those.</li>
+            </ul>
+          </div>
+
+          <div class="derivation">
+            <div class="derivation-head">
+              <div>
+                <p class="chart-kicker">Step-by-step derivation</p>
+                <h3>Solving <span class="m">d<i>T</i>/d<i>t</i> = q − k(T − T<sub>a</sub>)</span></h3>
+              </div>
+              <p class="derivation-intro">
+                The equation is first-order, linear and separable. Separation of variables is the most direct
+                route: collect the temperature terms on one side and time on the other, integrate both sides,
+                then use the initial condition to fix the constant of integration.
+              </p>
+            </div>
+
+            <ol class="derivation-steps">
+              <li class="derivation-step">
+                <span class="step-marker">1</span>
+                <div class="step-text">
+                  <h4>Start from the physical balance</h4>
+                  <p>The rate of change of temperature equals heat generated minus heat lost. This is the model as stated.</p>
+                </div>
+                <div class="step-math"><div class="eq"><span class="frac"><span class="num">d<i>T</i></span><span class="den">d<i>t</i></span></span> = <i>q</i> − <i>k</i>(<i>T</i> − <i>T</i><sub>a</sub>)</div></div>
+              </li>
+
+              <li class="derivation-step">
+                <span class="step-marker">2</span>
+                <div class="step-text">
+                  <h4>Identify the equilibrium temperature</h4>
+                  <p>Set d<i>T</i>/d<i>t</i> = 0. Since <i>k</i> &gt; 0, this happens exactly when <i>T</i> = <i>T</i><sub>a</sub> + <i>q</i>/<i>k</i>. Call this constant <i>T</i><sub>∞</sub>. It is the temperature at which heat generated and heat lost balance.</p>
+                </div>
+                <div class="step-math"><div class="eq"><i>T</i><sub>∞</sub> = <i>T</i><sub>a</sub> + <span class="frac"><span class="num"><i>q</i></span><span class="den"><i>k</i></span></span></div></div>
+              </li>
+
+              <li class="derivation-step">
+                <span class="step-marker">3</span>
+                <div class="step-text">
+                  <h4>Rewrite as a deviation from equilibrium</h4>
+                  <p>Subtract <i>T</i><sub>∞</sub> inside the bracket. The equation becomes a pure decay law for the temperature difference.</p>
+                </div>
+                <div class="step-math"><div class="eq"><span class="frac"><span class="num">d<i>T</i></span><span class="den">d<i>t</i></span></span> = −<i>k</i>(<i>T</i> − <i>T</i><sub>∞</sub>)</div></div>
+              </li>
+
+              <li class="derivation-step">
+                <span class="step-marker">4</span>
+                <div class="step-text">
+                  <h4>Separate the variables</h4>
+                  <p>Divide by (<i>T</i> − <i>T</i><sub>∞</sub>) and multiply by d<i>t</i>. This is valid away from the constant solution <i>T</i> = <i>T</i><sub>∞</sub>; we will add that case afterwards.</p>
+                </div>
+                <div class="step-math"><div class="eq"><span class="frac"><span class="num">d<i>T</i></span><span class="den"><i>T</i> − <i>T</i><sub>∞</sub></span></span> = −<i>k</i> d<i>t</i></div></div>
+              </li>
+
+              <li class="derivation-step">
+                <span class="step-marker">5</span>
+                <div class="step-text">
+                  <h4>Integrate both sides</h4>
+                  <p>The left side is ∫ d<i>u</i>/<i>u</i> = ln|<i>u</i>|. With <i>k</i> constant, the right side is −<i>k</i>∫d<i>t</i> = −<i>kt</i> plus an arbitrary constant.</p>
+                </div>
+                <div class="step-math"><div class="eq">∫ <span class="frac"><span class="num">d<i>T</i></span><span class="den"><i>T</i> − <i>T</i><sub>∞</sub></span></span> = −<i>k</i> ∫ d<i>t</i> &nbsp;⟹&nbsp; ln|<i>T</i> − <i>T</i><sub>∞</sub>| = −<i>kt</i> + <i>C</i></div></div>
+              </li>
+
+              <li class="derivation-step">
+                <span class="step-marker">6</span>
+                <div class="step-text">
+                  <h4>Exponentiate to remove the logarithm</h4>
+                  <p>Apply the exponential function to both sides. The absolute value is absorbed into a constant <i>A</i> that may be positive or negative.</p>
+                </div>
+                <div class="step-math"><div class="eq"><i>T</i> − <i>T</i><sub>∞</sub> = <i>A</i> e<sup>−<i>kt</i></sup></div></div>
+              </li>
+
+              <li class="derivation-step">
+                <span class="step-marker">7</span>
+                <div class="step-text">
+                  <h4>Apply the initial condition</h4>
+                  <p>At <i>t</i> = 0, <i>T</i> = <i>T</i><sub>0</sub>. Because e<sup>0</sup> = 1, this gives <i>A</i> = <i>T</i><sub>0</sub> − <i>T</i><sub>a</sub> − <i>q</i>/<i>k</i>.</p>
+                </div>
+                <div class="step-math"><div class="eq"><i>T</i><sub>0</sub> − <i>T</i><sub>∞</sub> = <i>A</i> e<sup>0</sup> ⇒ <i>A</i> = <i>T</i><sub>0</sub> − <i>T</i><sub>a</sub> − <span class="frac"><span class="num"><i>q</i></span><span class="den"><i>k</i></span></span></div></div>
+              </li>
+
+              <li class="derivation-step derivation-step-final">
+                <span class="step-marker">8</span>
+                <div class="step-text">
+                  <h4>Write the analytical solution</h4>
+                  <p>Substitute <i>A</i> back and add <i>T</i><sub>∞</sub>. This is the exact solution for heating with constant <i>q</i>.</p>
+                </div>
+                <div class="step-math"><div class="eq eq-highlight"><i>T</i>(<i>t</i>) = <i>T</i><sub>a</sub> + <span class="frac"><span class="num"><i>q</i></span><span class="den"><i>k</i></span></span> + <span class="paren">(</span><i>T</i><sub>0</sub> − <i>T</i><sub>a</sub> − <span class="frac"><span class="num"><i>q</i></span><span class="den"><i>k</i></span></span><span class="paren">)</span> e<sup>−<i>kt</i></sup></div></div>
+              </li>
+            </ol>
+
+            <div class="verification">
+              <h4>Verification by differentiation</h4>
+              <p>
+                Differentiating the solution gives
+                d<i>T</i>/d<i>t</i> = −<i>k</i>(<i>T</i><sub>0</sub> − <i>T</i><sub>a</sub> − <i>q</i>/<i>k</i>)e<sup>−<i>kt</i></sup>,
+                and the bracket is exactly the deviation <i>T</i>(<i>t</i>) − <i>T</i><sub>∞</sub>. Therefore
+                d<i>T</i>/d<i>t</i> = −<i>k</i>(<i>T</i> − <i>T</i><sub>a</sub> − <i>q</i>/<i>k</i>)
+                = <i>q</i> − <i>k</i>(<i>T</i> − <i>T</i><sub>a</sub>), which is the original equation, and
+                <i>T</i>(0) = <i>T</i><sub>0</sub>. The solution satisfies both the differential equation and
+                the initial condition.
+              </p>
+            </div>
+          </div>
+
+          <div class="solution-cases">
+            <article class="case-card">
+              <p class="chart-kicker">Case 1 · Idle</p>
+              <h3>Cooling, <span class="m">q = 0</span></h3>
+              <p>With no heat generation, <i>T</i><sub>∞</sub> = <i>T</i><sub>a</sub> and the general solution collapses to a pure exponential decay:</p>
+              <div class="eq"><i>T</i>(<i>t</i>) = <i>T</i><sub>a</sub> + (<i>T</i><sub>0</sub> − <i>T</i><sub>a</sub>)e<sup>−<i>kt</i></sup></div>
+              <p class="case-note">The CPU approaches ambient but never reaches it in finite time. Each 1/<i>k</i> seconds removes about 63.2% of the remaining temperature difference.</p>
+            </article>
+
+            <article class="case-card">
+              <p class="chart-kicker">Case 2 · Workload ends</p>
+              <h3>Heating, then cooling</h3>
+              <p>For a workload that stops at time <i>t</i><sub>s</sub>, the model is piecewise. The heating solution is used up to <i>t</i><sub>s</sub>; its final value becomes the initial condition for the cooling phase.</p>
+              <div class="eq"><i>T</i>(<i>t</i>) = <i>T</i><sub>a</sub> + <span class="frac"><span class="num"><i>q</i></span><span class="den"><i>k</i></span></span> + <span class="paren">(</span><i>T</i><sub>0</sub> − <i>T</i><sub>a</sub> − <span class="frac"><span class="num"><i>q</i></span><span class="den"><i>k</i></span></span><span class="paren">)</span> e<sup>−<i>kt</i></sup> &nbsp;for&nbsp; 0 ≤ <i>t</i> ≤ <i>t</i><sub>s</sub></div>
+              <div class="eq"><i>T</i>(<i>t</i>) = <i>T</i><sub>a</sub> + <span class="paren">(</span><i>T</i>(<i>t</i><sub>s</sub>) − <i>T</i><sub>a</sub><span class="paren">)</span> e<sup>−<i>k</i>(<i>t</i>−<i>t</i><sub>s</sub>)</sup> &nbsp;for&nbsp; <i>t</i> &gt; <i>t</i><sub>s</sub></div>
+              <p class="case-note">The two formulas agree at <i>t</i><sub>s</sub>, so the temperature curve is continuous even though its slope jumps when the workload disappears.</p>
+            </article>
+          </div>
+
+          <div class="insight-band">
+            <h3>What the solution tells us before any graph is drawn</h3>
+            <ul>
+              <li><strong>Stable equilibrium.</strong> Because <i>k</i> &gt; 0, the exponential decays and <i>T</i> → <i>T</i><sub>∞</sub>. If <i>k</i> were negative the CPU would heat without bound, which is why the model requires <i>k</i> &gt; 0.</li>
+              <li><strong>No oscillation.</strong> A first-order equation with a constant coefficient approaches equilibrium monotonically; a hotter CPU simply cools faster.</li>
+              <li><strong>Workload sets the destination, cooling sets the speed.</strong> <i>q</i> shifts <i>T</i><sub>∞</sub>; <i>k</i> controls both the time constant and the amplitude of the transient.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 03 SIMULATOR                                                     -->
+      <!-- ================================================================ -->
+      <section class="section" id="simulator" aria-labelledby="simulator-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-index">03 <span>—</span> Interactive simulator</p>
+            <h2 id="simulator-title">Set the physics.<br />Watch the solution respond.</h2>
+            <p class="section-lede">
+              Every control below is sent to the Python model. The analytical curve, the Euler approximation,
+              the error metrics and the tables all recompute from the validated parameters — no values are
+              hard-coded in the browser.
+            </p>
+          </div>
+
+          <div class="sim-layout">
+            <form class="control-panel" id="controls" novalidate>
+              <div class="panel-head">
+                <h3>Simulation parameters</h3>
+                <button class="ghost-button" id="reset-button" type="button">Reset</button>
+              </div>
+
+              <fieldset class="mode-field">
+                <legend>Operating mode</legend>
+                <div class="segmented">
+                  <label>
+                    <input type="radio" name="mode" value="heating" checked />
+                    <span>Heating</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="mode" value="cooling" />
+                    <span>Cooling</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="mode" value="cycle" />
+                    <span>Heat → cool</span>
+                  </label>
+                </div>
+                <p class="field-hint" id="mode-hint">Constant workload: <i>q</i> stays positive for the whole run.</p>
+              </fieldset>
+
+              <div class="field" data-field="t0">
+                <div class="field-top">
+                  <label for="t0-number">Initial CPU temperature <span class="symbol">T<sub>0</sub></span></label>
+                  <span class="number-wrap">
+                    <input id="t0-number" type="number" min="0" max="120" step="0.5" value="45" inputmode="decimal" />
+                    <span class="unit">°C</span>
+                  </span>
+                </div>
+                <input id="t0-range" class="range" type="range" min="0" max="120" step="0.5" value="45" aria-label="Initial CPU temperature slider" />
+                <div class="range-ends"><span>0 °C</span><span>120 °C</span></div>
+                <p class="field-error" id="t0-error" hidden></p>
+              </div>
+
+              <div class="field" data-field="ta">
+                <div class="field-top">
+                  <label for="ta-number">Ambient temperature <span class="symbol">T<sub>a</sub></span></label>
+                  <span class="number-wrap">
+                    <input id="ta-number" type="number" min="-10" max="50" step="0.5" value="25" inputmode="decimal" />
+                    <span class="unit">°C</span>
+                  </span>
+                </div>
+                <input id="ta-range" class="range" type="range" min="-10" max="50" step="0.5" value="25" aria-label="Ambient temperature slider" />
+                <div class="range-ends"><span>−10 °C</span><span>50 °C</span></div>
+                <p class="field-error" id="ta-error" hidden></p>
+              </div>
+
+              <div class="field" data-field="q">
+                <div class="field-top">
+                  <label for="q-number">Heat generation <span class="symbol">q</span></label>
+                  <span class="number-wrap">
+                    <input id="q-number" type="number" min="0" max="10" step="0.05" value="1.2" inputmode="decimal" />
+                    <span class="unit">°C/s</span>
+                  </span>
+                </div>
+                <input id="q-range" class="range" type="range" min="0" max="10" step="0.05" value="1.2" aria-label="Heat generation rate slider" />
+                <div class="range-ends"><span>0</span><span>10 °C/s</span></div>
+                <p class="field-hint">q = 0 makes the heating model identical to pure cooling.</p>
+                <p class="field-error" id="q-error" hidden></p>
+              </div>
+
+              <div class="field" data-field="k">
+                <div class="field-top">
+                  <label for="k-number">Cooling coefficient <span class="symbol">k</span></label>
+                  <span class="number-wrap">
+                    <input id="k-number" type="number" min="0.005" max="0.2" step="0.001" value="0.02" inputmode="decimal" />
+                    <span class="unit">s⁻¹</span>
+                  </span>
+                </div>
+                <input id="k-range" class="range" type="range" min="0.005" max="0.2" step="0.001" value="0.02" aria-label="Cooling coefficient slider" />
+                <div class="range-ends"><span>0.005</span><span>0.2 s⁻¹</span></div>
+                <p class="field-hint">Must be strictly positive. A larger k means stronger cooling.</p>
+                <p class="field-error" id="k-error" hidden></p>
+              </div>
+
+              <div class="field" data-field="duration">
+                <div class="field-top">
+                  <label for="duration-number">Simulation duration <span class="symbol">t<sub>end</sub></span></label>
+                  <span class="number-wrap">
+                    <input id="duration-number" type="number" min="30" max="1200" step="10" value="180" inputmode="numeric" />
+                    <span class="unit">s</span>
+                  </span>
+                </div>
+                <input id="duration-range" class="range" type="range" min="30" max="1200" step="10" value="180" aria-label="Simulation duration slider" />
+                <div class="range-ends"><span>30 s</span><span>1,200 s</span></div>
+                <p class="field-error" id="duration-error" hidden></p>
+              </div>
+
+              <div class="field" data-field="h">
+                <div class="field-top">
+                  <label for="h-number">Euler step size <span class="symbol">h</span></label>
+                  <span class="number-wrap">
+                    <input id="h-number" type="number" min="0.5" max="180" step="0.5" value="5" inputmode="decimal" />
+                    <span class="unit">s</span>
+                  </span>
+                </div>
+                <input id="h-range" class="range" type="range" min="0.5" max="180" step="0.5" value="5" aria-label="Euler step size slider" />
+                <div class="range-ends"><span>0.5 s</span><span id="h-max-label">180 s</span></div>
+                <p class="field-hint">Smaller steps mean more calculations and usually less error.</p>
+                <p class="field-error" id="h-error" hidden></p>
+              </div>
+
+              <div class="field" data-field="switch_time" id="switch-field" hidden>
+                <div class="field-top">
+                  <label for="switch-number">Heating phase ends at <span class="symbol">t<sub>s</sub></span></label>
+                  <span class="number-wrap">
+                    <input id="switch-number" type="number" min="5" max="175" step="1" value="90" inputmode="numeric" />
+                    <span class="unit">s</span>
+                  </span>
+                </div>
+                <input id="switch-range" class="range" type="range" min="5" max="175" step="1" value="90" aria-label="Heating phase duration slider" />
+                <div class="range-ends"><span>5 s</span><span id="switch-max-label">175 s</span></div>
+                <p class="field-hint">After this instant the workload stops and <i>q</i> becomes 0.</p>
+                <p class="field-error" id="switch_time-error" hidden></p>
+              </div>
+
+              <div class="equilibrium-preview">
+                <span>At these settings</span>
+                <p id="eq-line-heating"><i>T</i><sub>∞</sub> = <i>T</i><sub>a</sub> + <i>q</i>/<i>k</i> = <strong id="eq-preview">85.0 °C</strong></p>
+                <p id="eq-line-cooling" hidden><i>T</i><sub>∞</sub> = <i>T</i><sub>a</sub> = <strong id="eq-preview-cooling">25.0 °C</strong></p>
+                <p><i>τ</i> = 1/<i>k</i> = <strong id="tau-preview">50.0 s</strong></p>
+              </div>
+              <p class="panel-footnote">Illustrative parameters for demonstration, not a measured CPU specification.</p>
+            </form>
+
+            <div class="sim-results">
+              <div class="status-line">
+                <span id="sim-status">Ready</span>
+                <span class="live-indicator"><span class="pulse" aria-hidden="true"></span> Python model</span>
+              </div>
+              <div class="alert" id="sim-alert" role="alert" hidden></div>
+
+              <div class="metric-grid" aria-live="polite">
+                <div class="metric"><span class="metric-label" id="metric-equilibrium-label">Equilibrium T<sub>∞</sub></span><strong id="metric-equilibrium">—</strong><small>°C</small></div>
+                <div class="metric"><span class="metric-label">Time constant τ</span><strong id="metric-tau">—</strong><small>s</small></div>
+                <div class="metric"><span class="metric-label">Exact final temperature</span><strong id="metric-analytic">—</strong><small>°C</small></div>
+                <div class="metric"><span class="metric-label">Euler final temperature</span><strong id="metric-euler">—</strong><small>°C</small></div>
+                <div class="metric metric-alert"><span class="metric-label">Maximum absolute error</span><strong id="metric-maxerr">—</strong><small>°C</small></div>
+                <div class="metric metric-alert"><span class="metric-label">Average absolute error</span><strong id="metric-meanerr">—</strong><small>°C</small></div>
+              </div>
+
+              <div class="sim-summary">
+                <p class="summary-equation" id="sim-equation">T(t) = T<sub>a</sub> + q/k + (T<sub>0</sub> − T<sub>a</sub> − q/k)e<sup>−kt</sup></p>
+                <p id="sim-summary-text">Adjust a parameter to run the model.</p>
+              </div>
+
+              <div class="method-card">
+                <span class="chart-kicker">Numerical method</span>
+                <p><span class="m">T<sub>n+1</sub> = T<sub>n</sub> + h[q − k(T<sub>n</sub> − T<sub>a</sub>)]</span></p>
+                <p>
+                  Euler's method follows the tangent line for one step, then recomputes the slope.
+                  The panel below reports how far that polygonal path drifts from the exact curve.
+                  <span id="stability-readout"></span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 04 GRAPHS                                                        -->
+      <!-- ================================================================ -->
+      <section class="section section-tinted" id="graphs" aria-labelledby="graphs-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-index">04 <span>—</span> Graphs and visualization</p>
+            <h2 id="graphs-title">The same equation,<br />two ways of seeing it.</h2>
+            <p class="section-lede">
+              The first graph compares the exact solution with Euler's polygonal approximation. The second
+              isolates their difference, because a small-looking curve can hide a growing error.
+            </p>
+          </div>
+
+          <div class="chart-grid">
+            <figure class="chart-card">
+              <div class="chart-head">
+                <div>
+                  <p class="chart-kicker">Graph 1 · Temperature</p>
+                  <h3>CPU temperature over time</h3>
+                </div>
+                <div class="legend" id="temp-legend"></div>
+              </div>
+              <div class="chart-wrap chart-wrap-tall">
+                <canvas id="temp-chart" role="img" aria-label="Exact and Euler CPU temperature versus time"></canvas>
+              </div>
+              <figcaption id="temp-caption">
+                The exact solution and the Euler approximation for the selected parameters.
+              </figcaption>
+            </figure>
+
+            <figure class="chart-card">
+              <div class="chart-head">
+                <div>
+                  <p class="chart-kicker">Graph 2 · Error</p>
+                  <h3>Absolute error over time</h3>
+                </div>
+                <div class="legend" id="error-legend"></div>
+              </div>
+              <div class="chart-wrap chart-wrap-tall">
+                <canvas id="error-chart" role="img" aria-label="Absolute difference between Euler's approximation and the exact solution versus time"></canvas>
+              </div>
+              <figcaption id="error-caption">
+                Each plotted error is |exact(<i>t</i>) − Euler(<i>t</i>)| at an Euler node.
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="graph-notes">
+            <article>
+              <h3>How to read the temperature graph</h3>
+              <p>
+                The smooth line is <span class="m">T(t) = T<sub>∞</sub> + (T<sub>0</sub> − T<sub>∞</sub>)e<sup>−kt</sup></span>.
+                Its vertical gap from equilibrium decays by the same factor every τ seconds. The dashed
+                polyline joins the Euler points; each segment has the slope prescribed by the differential
+                equation at the start of that segment. In heating-then-cooling mode each phase has its own
+                equilibrium, <span class="m">T<sub>a</sub> + q/k</span> while the workload runs and
+                <span class="m">T<sub>a</sub></span> afterwards, so the dotted guides appear at two heights.
+                The colour changes at the switch time because the slope changes discontinuously there while
+                the temperature itself stays continuous.
+              </p>
+            </article>
+            <article>
+              <h3>How to read the error graph</h3>
+              <p>
+                Error is zero at <i>t</i> = 0 because both methods start from <i>T</i><sub>0</sub>. It then
+                grows as the approximation drifts, and can shrink again when the curve flattens near
+                equilibrium. The maximum of this curve is the headline accuracy number; its mean is the
+                average error across all steps. Shrinking <i>h</i> should push the whole curve down.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 05 NUMERICAL ANALYSIS                                            -->
+      <!-- ================================================================ -->
+      <section class="section" id="analysis" aria-labelledby="analysis-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-index">05 <span>—</span> Numerical analysis</p>
+            <h2 id="analysis-title">Approximation is<br />a measurable choice.</h2>
+            <p class="section-lede">
+              Euler's method replaces the derivative with a forward difference. The resulting table is
+              deliberately transparent: every row shows the slope used, the temperature increment and the
+              exact value it should have matched.
+            </p>
+          </div>
+
+          <div class="method-grid">
+            <article class="method-panel">
+              <p class="chart-kicker">The recursion</p>
+              <div class="eq eq-medium"><i>T</i><sub><i>n</i>+1</sub> = <i>T</i><sub><i>n</i></sub> + <i>h</i>[<i>q</i> − <i>k</i>(<i>T</i><sub><i>n</i></sub> − <i>T</i><sub>a</sub>)]</div>
+              <p>
+                Starting from <i>T</i><sub>0</sub>, each step evaluates the right-hand side at the current
+                temperature, multiplies by <i>h</i>, and adds the result. This is the forward Euler update
+                applied to <span class="m">dT/dt = f(t, T)</span>.
+              </p>
+            </article>
+            <article class="method-panel">
+              <p class="chart-kicker">Local truncation error</p>
+              <div class="eq eq-medium"><i>T</i>(<i>t</i> + <i>h</i>) = <i>T</i>(<i>t</i>) + <i>hT</i>′(<i>t</i>) + <span class="frac"><span class="num"><i>h</i><sup>2</sup></span><span class="den">2</span></span><i>T</i>″(ξ)</div>
+              <p>
+                A Taylor expansion shows that one Euler step misses the exact solution by a term of order
+                <i>h</i><sup>2</sup>. Over <i>N</i> = <i>t</i><sub>end</sub>/<i>h</i> steps those local
+                errors accumulate to a global error of order <i>h</i>.
+              </p>
+            </article>
+          </div>
+
+          <div class="analysis-grid">
+            <div class="worked-panel">
+              <div class="panel-head">
+                <h3>Three steps by hand</h3>
+                <span class="subtle" id="worked-phase">heating</span>
+              </div>
+              <p class="panel-intro">
+                These are the actual first three rows of the current simulation, with every substitution
+                shown. Values are rounded for display; the metrics use full precision.
+              </p>
+              <div id="worked-steps" class="worked-steps">
+                <p class="placeholder">Computing…</p>
+              </div>
+            </div>
+
+            <aside class="summary-panel" aria-live="polite">
+              <h3>Error summary</h3>
+              <dl class="summary-list">
+                <div><dt>Euler steps</dt><dd id="summary-steps">—</dd></div>
+                <div><dt>Maximum |error|</dt><dd id="summary-max">—</dd></div>
+                <div><dt>Average |error|</dt><dd id="summary-mean">—</dd></div>
+                <div><dt>Final |error|</dt><dd id="summary-final">—</dd></div>
+                <div><dt>Relative final error</dt><dd id="summary-relative">—</dd></div>
+              </dl>
+              <p id="error-interpretation" class="summary-note">Waiting for the first simulation.</p>
+            </aside>
+          </div>
+
+          <div class="table-block">
+            <div class="table-head">
+              <div>
+                <h3>Comparison table: analytical versus Euler</h3>
+                <p class="table-intro" id="table-summary">Each row compares both methods at the same time.</p>
+              </div>
+              <div class="table-actions">
+                <span class="table-count" id="table-count"></span>
+                <button class="ghost-button" id="show-all-button" type="button" hidden>Show all steps</button>
+              </div>
+            </div>
+            <div class="table-scroll table-scroll-tall" tabindex="0" role="region" aria-label="Step-by-step Euler and analytical comparison">
+              <table class="data-table step-table">
+                <thead>
+                  <tr>
+                    <th scope="col">n</th>
+                    <th scope="col">Phase</th>
+                    <th scope="col">t (s)</th>
+                    <th scope="col">T<sub>n</sub> (°C)</th>
+                    <th scope="col">Slope f(T<sub>n</sub>) (°C/s)</th>
+                    <th scope="col">h · slope (°C)</th>
+                    <th scope="col">T<sub>n+1</sub> (°C)</th>
+                    <th scope="col">Exact T(t) (°C)</th>
+                    <th scope="col">|error| (°C)</th>
+                  </tr>
+                </thead>
+                <tbody id="step-table-body"></tbody>
+              </table>
+            </div>
+            <p class="table-note" id="table-note">
+              The final interval is shortened when <i>h</i> does not divide the duration exactly.
+            </p>
+          </div>
+
+          <div class="study-block">
+            <div class="study-head">
+              <div>
+                <p class="chart-kicker">Convergence study</p>
+                <h3>What happens when <i>h</i> changes?</h3>
+                <p class="panel-intro">
+                  Each row re-runs Euler's method with a different step, holding all physical parameters
+                  fixed. The observed order is estimated from consecutive error ratios.
+                </p>
+              </div>
+              <p class="study-formula" id="study-formula">p = ln(e<sub>coarse</sub>/e<sub>fine</sub>) / ln(h<sub>coarse</sub>/h<sub>fine</sub>)</p>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Step-size convergence study">
+              <table class="data-table study-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Step h (s)</th>
+                    <th scope="col">Steps</th>
+                    <th scope="col">Maximum |error| (°C)</th>
+                    <th scope="col">Final |error| (°C)</th>
+                    <th scope="col">Error ratio</th>
+                    <th scope="col">Observed order</th>
+                    <th scope="col">Stable (k·h &lt; 2)</th>
+                  </tr>
+                </thead>
+                <tbody id="study-table-body"></tbody>
+              </table>
+            </div>
+            <p class="study-verdict" id="study-verdict">Waiting for the first simulation.</p>
+          </div>
+
+          <div class="accuracy-band">
+            <h3>Why the step size matters — and when it breaks</h3>
+            <div class="accuracy-cols">
+              <p>
+                For this linear equation Euler has a closed-form amplification factor. Subtracting the
+                equilibrium from the recursion gives
+                <span class="m">T<sub>n+1</sub> − T<sub>∞</sub> = (1 − kh)(T<sub>n</sub> − T<sub>∞</sub>)</span>.
+                Accuracy improves as <i>h</i> → 0, but stability requires
+                <span class="m">|1 − kh| &lt; 1</span>, that is <span class="m">h &lt; 2/k</span>. With
+                <i>k</i> = 0.02 s<sup>−1</sup> the stability limit is 100 s: a step above that makes the
+                numerical solution oscillate and grow even though the physical solution simply settles.
+              </p>
+              <p>
+                The error is also predictable in size. Since the second derivative of the exact solution is
+                <span class="m">k<sup>2</sup>(T<sub>0</sub> − T<sub>∞</sub>)e<sup>−kt</sup></span>, the local
+                truncation error is largest when the temperature is changing fastest. That is why the error
+                curve typically grows most steeply near the start of a transient.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 06 EXPERIMENTS                                                   -->
+      <!-- ================================================================ -->
+      <section class="section section-tinted" id="experiments" aria-labelledby="experiments-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-index">06 <span>—</span> Experiments</p>
+            <h2 id="experiments-title">Four questions,<br />four controlled changes.</h2>
+            <p class="section-lede">
+              Each experiment changes one physical parameter, states a hypothesis, then reports the computed
+              curves, a results table and the mathematics that explains the outcome. Every value below is
+              produced by the Python model when this page loads.
+            </p>
+          </div>
+          <p class="experiments-note">
+            The experiments use illustrative parameters (ambient 25 °C, cooling coefficient 0.02 s<sup>−1</sup>
+            unless stated) so that the effects are visible on a normal time scale. They are thought
+            experiments, not measurements from a physical processor.
+          </p>
+          <div id="experiments-list" class="experiments-list" aria-live="polite">
+            <p class="loading">Computing the four experiments…</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 07 CONCLUSION                                                    -->
+      <!-- ================================================================ -->
+      <section class="section" id="conclusion" aria-labelledby="conclusion-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-index">07 <span>—</span> Conclusion</p>
+            <h2 id="conclusion-title">A small equation<br />with measurable consequences.</h2>
+            <p class="section-lede">
+              The model does not need to be complicated to be useful. Its value comes from being solvable,
+              testable and explicit about its assumptions.
+            </p>
+          </div>
+
+          <div class="conclusion-grid">
+            <article class="conclusion-main">
+              <h3>Mathematical findings</h3>
+              <p>
+                A first-order linear differential equation, <i>T</i>′ = <i>q</i> − <i>k</i>(<i>T</i> − <i>T</i><sub>a</sub>),
+                captures the essential thermal behaviour of a processor. Separation of variables gives a
+                closed-form solution with two interpretable constants: the equilibrium temperature
+                <i>T</i><sub>∞</sub> = <i>T</i><sub>a</sub> + <i>q</i>/<i>k</i> and the time constant
+                <i>τ</i> = 1/<i>k</i>. Workload changes the destination; cooling efficiency changes the speed.
+                Because <i>k</i> &gt; 0, the equilibrium is stable and the approach is monotone.
+              </p>
+              <h3>Numerical accuracy</h3>
+              <p>
+                Euler's method reproduces the exponential shape qualitatively with very little code, but its
+                global error is first order in <i>h</i>. Halving the step roughly halves the error, as the
+                convergence study shows. Accuracy and stability are different requirements: the method can
+                be stable yet inaccurate, and a step beyond <i>h</i> = 2/<i>k</i> makes it unstable even
+                though the exact solution is well behaved. The maximum error is the honest headline; the
+                average error describes typical performance across the run.
+              </p>
+              <h3>Practical applications</h3>
+              <p>
+                The same balance law underpins laptop fan curves, heatsink sizing, data-centre cooling
+                budgets and thermal-throttling policies. A designer can use it to ask how much extra
+                cooling is needed to keep the equilibrium below a threshold, or how quickly a processor
+                recovers after a burst of work. In a data centre, the ambient-temperature experiment is the
+                mathematical reason why a warmer room reduces the safety margin for every server at once.
+              </p>
+            </article>
+
+            <aside class="conclusion-side">
+              <div class="finding-card">
+                <span class="card-number">①</span>
+                <h4>Workload sets T<sub>∞</sub></h4>
+                <p>Steady state rises linearly with <i>q</i>: every extra 0.2 °C/s adds 10 °C when <i>k</i> = 0.02 s<sup>−1</sup>.</p>
+              </div>
+              <div class="finding-card">
+                <span class="card-number">②</span>
+                <h4>Cooling sets τ</h4>
+                <p>All transient times scale with 1/<i>k</i>; doubling <i>k</i> halves the half-life and the settling time.</p>
+              </div>
+              <div class="finding-card">
+                <span class="card-number">③</span>
+                <h4>Euler error is O(h)</h4>
+                <p>The observed order is ≈ 1 for stable steps. Reducing <i>h</i> by 2 reduces the maximum error by about 2.</p>
+              </div>
+              <div class="finding-card">
+                <span class="card-number">④</span>
+                <h4>Stability is a hard limit</h4>
+                <p>For this equation Euler requires <i>h</i> &lt; 2/<i>k</i>. Above that, the approximation diverges.</p>
+              </div>
+            </aside>
+          </div>
+
+          <div class="limitations">
+            <h3>Limitations and possible extensions</h3>
+            <ul>
+              <li>The single-temperature lumped model ignores internal gradients across the die, heat spreader and heatsink.</li>
+              <li><i>k</i> and <i>q</i> are constant; real fans, thermal paste ageing and workload bursts make them time-dependent.</li>
+              <li>Throttling is not modelled, so predicted temperatures above the throttle point should be read as “would have reached” values.</li>
+              <li>Natural extensions: a two-node model for die and heatsink, temperature-dependent <i>k</i>, a time-varying <i>q</i>(<i>t</i>), or a higher-order solver such as improved Euler or Runge–Kutta 4 for comparison.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 08 REFERENCES                                                    -->
+      <!-- ================================================================ -->
+      <section class="section section-tinted" id="references" aria-labelledby="references-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="section-index">08 <span>—</span> References</p>
+            <h2 id="references-title">Sources and<br />further reading.</h2>
+            <p class="section-lede">
+              Textbook treatments of Newton's law of cooling, first-order linear equations, Euler's method
+              and lumped-capacitance thermal modelling.
+            </p>
+          </div>
+
+          <ol class="references-list">
+            <li>
+              <span class="ref-number">[1]</span>
+              <div>
+                <p class="ref-title">Boyce, W. E., DiPrima, R. C., &amp; Meade, D. B. (2021). <em>Elementary Differential Equations and Boundary Value Problems</em> (12th ed.). Wiley.</p>
+                <p class="ref-note">Chapter 2: first-order linear equations, integrating factors and applications to cooling and mixing.</p>
+              </div>
+            </li>
+            <li>
+              <span class="ref-number">[2]</span>
+              <div>
+                <p class="ref-title">Zill, D. G. (2018). <em>A First Course in Differential Equations with Modeling Applications</em> (11th ed.). Cengage Learning.</p>
+                <p class="ref-note">Modelling with first-order equations, including Newton's law of cooling and mixture problems.</p>
+              </div>
+            </li>
+            <li>
+              <span class="ref-number">[3]</span>
+              <div>
+                <p class="ref-title">Stewart, J. (2020). <em>Calculus: Early Transcendentals</em> (9th ed.). Cengage Learning.</p>
+                <p class="ref-note">Section 9.4, “Models for Population Growth”, and the surrounding treatment of separable and linear differential equations; Newton's law of cooling appears in the exponential-growth and decay applications.</p>
+              </div>
+            </li>
+            <li>
+              <span class="ref-number">[4]</span>
+              <div>
+                <p class="ref-title">Burden, R. L., &amp; Faires, J. D. (2016). <em>Numerical Analysis</em> (10th ed.). Cengage Learning.</p>
+                <p class="ref-note">Chapter 5: Euler's method, local truncation error and the order of a numerical method.</p>
+              </div>
+            </li>
+            <li>
+              <span class="ref-number">[5]</span>
+              <div>
+                <p class="ref-title">Incropera, F. P., DeWitt, D. P., Bergman, T. L., &amp; Lavine, A. S. (2017). <em>Fundamentals of Heat and Mass Transfer</em> (8th ed.). Wiley.</p>
+                <p class="ref-note">Chapter 5: lumped capacitance, the Biot number and the exponential thermal response of a body with internal heat generation.</p>
+              </div>
+            </li>
+            <li>
+              <span class="ref-number">[6]</span>
+              <div>
+                <p class="ref-title">Skadron, K., Stan, M. R., Sankaranarayanan, K., Huang, W., Velusamy, S., &amp; Tarjan, D. (2004). Temperature-aware microarchitecture: Modeling and implementation. <em>ACM Transactions on Architecture and Code Optimization</em>, 1(1), 94–125.</p>
+                <p class="ref-note">A widely cited compact thermal model for processors; useful background on why CPU thermal behaviour is modelled with linear RC networks.</p>
+              </div>
+            </li>
+            <li>
+              <span class="ref-number">[7]</span>
+              <div>
+                <p class="ref-title">Wikipedia contributors. <a href="https://en.wikipedia.org/wiki/Newton%27s_law_of_cooling" target="_blank" rel="noopener noreferrer">Newton's law of cooling</a>.</p>
+                <p class="ref-note">A concise encyclopaedic overview of the empirical law and its differential form.</p>
+              </div>
+            </li>
+            <li>
+              <span class="ref-number">[8]</span>
+              <div>
+                <p class="ref-title">LibreTexts Mathematics. <a href="https://math.libretexts.org/Bookshelves/Differential_Equations" target="_blank" rel="noopener noreferrer">Differential Equations library</a>.</p>
+                <p class="ref-note">Open educational resources on separable equations, linear first-order equations and Euler's method.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="project-notes">
+            <h3>Implementation notes</h3>
+            <p>
+              The Python layer (<code>cpu_model.py</code>) validates inputs, computes the exact solution and
+              runs Euler's method; <code>experiments.py</code> builds the four studies; <code>app.py</code>
+              exposes them as JSON endpoints for the browser. The numerical results shown on this page are
+              recomputed on every parameter change and on page load, and are covered by the test suite in
+              <code>tests/test_cpu_model.py</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">∫</span>
+          <span class="brand-text"><strong>CPU Thermal Lab</strong><small>Math 3 · Differential Equations</small></span>
+        </div>
+        <p>Newton's law of cooling · Analytical solution · Euler's method · Error analysis</p>
+        <a href="#top" class="text-link">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>
